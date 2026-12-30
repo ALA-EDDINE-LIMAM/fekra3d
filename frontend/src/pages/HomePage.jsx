@@ -49,6 +49,7 @@ export default function HomePage() {
       <Seo
         title="Fekra3D | Impression 3D en Tunisie"
         description="Fekra3D, boutique d'impression 3D en Tunisie : porte-clés, décoration, figurines, accessoires et créations personnalisées."
+        preloadImage="/printer.webp"
         structuredData={{
           '@context': 'https://schema.org',
           '@type': 'Organization',
@@ -68,7 +69,7 @@ export default function HomePage() {
             
             {/* Left Content (Text, Info & Buttons) */}
             <div className="w-[60%] md:w-1/2 lg:w-[40%] z-20 text-left">
-              <div className="inline-flex items-center gap-1 sm:gap-2 rounded-full border border-teal-200/50 bg-teal-50 dark:border-emerald-400/25 dark:bg-emerald-400/10 px-2 sm:px-3 py-0.5 sm:py-1 text-[7px] sm:text-[10px] font-bold uppercase tracking-[0.2em] text-[#0d9488] dark:text-[#47d7c6] mb-2 sm:mb-4">
+              <div className="inline-flex items-center gap-1 sm:gap-2 rounded-full border border-teal-200/50 bg-teal-50 dark:border-emerald-400/25 dark:bg-emerald-400/10 px-2 sm:px-3 py-0.5 sm:py-1 text-[7px] sm:text-[10px] font-bold uppercase tracking-[0.2em] text-[#0f766e] dark:text-[#47d7c6] mb-2 sm:mb-4">
                 <Paperclip size={10} className="sm:w-3 sm:h-3" />
                 Impression 3D
               </div>
@@ -76,18 +77,18 @@ export default function HomePage() {
               <h1 className="hero-title text-2xl sm:text-4xl md:text-6xl font-black tracking-tight text-slate-900 dark:text-white mb-1 sm:mb-2">
                 fekra3D
               </h1>
-              <h2 className="text-[8px] sm:text-xs md:text-base font-medium text-slate-650 dark:text-slate-300 mb-3 sm:mb-6 leading-relaxed max-w-md mx-0">
+              <h2 className="text-[8px] sm:text-xs md:text-base font-medium text-slate-700 dark:text-slate-300 mb-3 sm:mb-6 leading-relaxed max-w-md mx-0">
                 Là où les bonnes idées prennent forme.
               </h2>
               
               {/* Contact Info */}
               <div className="flex flex-row items-center justify-start gap-1.5 sm:gap-3 mb-4 sm:mb-6 text-[7px] sm:text-[11px] font-semibold text-slate-700 dark:text-slate-300">
                  <div className="flex items-center gap-1 sm:gap-2 bg-white dark:bg-slate-950/50 px-2.5 sm:px-4 py-1 sm:py-1.5 rounded-full border border-slate-200 dark:border-white/10 shadow-sm dark:shadow-none whitespace-nowrap">
-                    <span className="flex h-3.5 w-3.5 sm:h-4 sm:w-4 items-center justify-center rounded-full bg-teal-50 dark:bg-teal-500/20 text-[#0d9488] dark:text-[#47d7c6] text-[8px] sm:text-[10px] font-black">@</span>
+                    <span className="flex h-3.5 w-3.5 sm:h-4 sm:w-4 items-center justify-center rounded-full bg-teal-50 dark:bg-teal-500/20 text-[#0f766e] dark:text-[#47d7c6] text-[8px] sm:text-[10px] font-black">@</span>
                     <span>fekra3d.printing@gmail.com</span>
                  </div>
                  <div className="flex items-center gap-1 sm:gap-2 bg-white dark:bg-slate-950/50 px-2.5 sm:px-4 py-1 sm:py-1.5 rounded-full border border-slate-200 dark:border-white/10 shadow-sm dark:shadow-none whitespace-nowrap">
-                    <span className="flex h-3.5 w-3.5 sm:h-4 sm:w-4 items-center justify-center rounded-full bg-teal-50 dark:bg-teal-500/20 text-[#0d9488] dark:text-[#47d7c6] text-[8px] sm:text-[10px] font-black">✆</span>
+                    <span className="flex h-3.5 w-3.5 sm:h-4 sm:w-4 items-center justify-center rounded-full bg-teal-50 dark:bg-teal-500/20 text-[#0f766e] dark:text-[#47d7c6] text-[8px] sm:text-[10px] font-black">✆</span>
                     <span>+216 55 084 823</span>
                  </div>
               </div>
@@ -108,10 +109,10 @@ export default function HomePage() {
             <div className="flex flex-1 justify-center items-center relative h-[140px] sm:h-[200px] md:h-[280px] z-10 px-0 sm:px-4">
                <div className="absolute inset-0 bg-[#47d7c6] rounded-full blur-[40px] sm:blur-[80px] opacity-10"></div>
                <img
-                 src="/printer.png"
+                 src="/printer.webp"
                  alt="Imprimante 3D"
-                 width="384"
-                 height="520"
+                 width="207"
+                 height="280"
                  decoding="async"
                  fetchPriority="high"
                  className="object-contain h-full w-auto drop-shadow-[0_20px_40px_rgba(0,0,0,0.6)] relative z-10"
@@ -137,28 +138,35 @@ export default function HomePage() {
                     </div>
                     
                     <div className="flex items-center justify-between mb-2">
-                      <span className="text-[9px] text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider">Sélection</span>
+                      <span className="text-[9px] text-slate-600 dark:text-slate-400 font-bold uppercase tracking-wider">Sélection</span>
                       <span className="rounded-full bg-slate-950 text-white dark:bg-[#47d7c6]/20 dark:text-[#47d7c6] px-2 py-0.5 text-[8px] font-bold">Vitrine</span>
                     </div>
                     
                     <h3 className="text-xs font-semibold text-slate-900 dark:text-white mb-1 line-clamp-1" title={activeProduct.name}>{activeProduct.name}</h3>
-                    <p className="text-[10px] text-slate-500 dark:text-slate-400 mb-3 leading-relaxed line-clamp-2 min-h-[1.5rem]">
+                    <p className="text-[10px] text-slate-600 dark:text-slate-400 mb-3 leading-relaxed line-clamp-2 min-h-[1.5rem]">
                       {activeProduct.description || "Découvrez nos créations."}
                     </p>
                     
                     <div className="flex items-center justify-between pt-2 border-t border-slate-200 dark:border-white/10">
                       <span className="text-[10px] font-bold text-slate-900 dark:text-white">À partir de {activeProduct.price} TND</span>
-                      
-                      <div className="flex items-center gap-1">
+                    </div>
+
+                    <div role="group" aria-label="Choisir le produit à la une" className="mt-1 flex justify-end">
                         {showcaseProducts.map((prod, index) => (
                           <button
                             key={prod.id}
+                            type="button"
                             onClick={() => setActiveIndex(index)}
-                            className={`h-1 rounded-full transition-all duration-300 ${index === activeIndex ? 'w-3 bg-[#47d7c6]' : 'w-1 bg-slate-300 dark:bg-slate-700'}`}
-                            aria-label={`Voir ${prod.name}`}
-                          />
+                            className="flex h-6 w-6 items-center justify-center rounded-full"
+                            aria-label={`Afficher ${prod.name} dans la vitrine`}
+                            aria-pressed={index === activeIndex}
+                          >
+                            <span
+                              aria-hidden="true"
+                              className={`h-1.5 rounded-full transition-all duration-300 ${index === activeIndex ? 'w-3 bg-[#0f766e] dark:bg-[#47d7c6]' : 'w-1.5 bg-slate-500 dark:bg-slate-400'}`}
+                            />
+                          </button>
                         ))}
-                      </div>
                     </div>
                  </div>
                ) : <ProductHeroSkeleton />}
@@ -171,10 +179,10 @@ export default function HomePage() {
         <div className="relative mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <div className="text-sm font-semibold uppercase tracking-[0.28em] text-slate-500 dark:text-slate-400">Produits</div>
+              <div className="text-sm font-semibold uppercase tracking-[0.28em] text-slate-600 dark:text-slate-400">Produits</div>
               <h2 className="hero-title mt-2 text-2xl font-bold text-slate-900 dark:text-white md:text-3xl">Les produits du moment</h2>
             </div>
-            <Link to="/catalogue" className="inline-flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-[#47d7c6] transition-colors hover:text-[#74f0e1]">
+            <Link to="/catalogue" className="inline-flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-[#47d7c6] transition-colors hover:text-[#0f766e] dark:hover:text-[#74f0e1]">
               Voir tout
               <ChevronRight size={16} />
             </Link>
@@ -220,7 +228,7 @@ export default function HomePage() {
                 
                 <div className="flex flex-col flex-1 p-3 bg-transparent z-10">
                   <Link to={`/produit/${product.id}`} className="block mb-2 text-left">
-                    <h3 className="text-sm font-semibold text-slate-900 dark:text-white transition-colors group-hover:text-[#47d7c6] line-clamp-2" title={product.name}>
+                    <h3 className="text-sm font-semibold text-slate-900 dark:text-white transition-colors group-hover:text-[#0f766e] dark:group-hover:text-[#47d7c6] line-clamp-2" title={product.name}>
                       {product.name}
                     </h3>
                   </Link>
@@ -232,7 +240,7 @@ export default function HomePage() {
                           {Number(product.price).toFixed(3)} <span className="text-xs">TND</span>
                         </span>
                         {product.originalPrice && product.originalPrice > product.price && (
-                          <span className="text-[11px] font-medium text-slate-400 line-through">
+                          <span className="text-[11px] font-medium text-slate-600 dark:text-slate-400 line-through">
                             {Number(product.originalPrice).toFixed(3)} TND
                           </span>
                         )}
@@ -251,7 +259,7 @@ export default function HomePage() {
                 
                 {/* Espacement toujours présent, bouton visible uniquement au survol de la carte */}
                 <div className="bg-slate-50 dark:bg-slate-900/50 border-t border-slate-100 dark:border-white/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                     <Link to={`/produit/${product.id}`} className="flex w-full items-center justify-center gap-2 py-2.5 text-sm font-medium text-slate-500 hover:text-[#47d7c6] dark:text-slate-400 dark:hover:text-[#47d7c6] transition-colors">
+                     <Link to={`/produit/${product.id}`} className="flex w-full items-center justify-center gap-2 py-2.5 text-sm font-medium text-slate-600 hover:text-[#0f766e] dark:text-slate-400 dark:hover:text-[#47d7c6] transition-colors">
                        <Eye size={16} />
                        Voir
                      </Link>

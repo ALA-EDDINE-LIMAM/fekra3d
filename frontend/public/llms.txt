@@ -1,0 +1,16 @@
+# Fekra3D
+
+> Boutique tunisienne de créations, décorations et accessoires imprimés en 3D.
+
+Fekra3D présente des produits imprimés en 3D, leurs prix et leur disponibilité, et permet de demander des créations personnalisées.
+
+## Pages principales
+
+- [Accueil](https://fekra3d.tn/)
+- [Catalogue des produits](https://fekra3d.tn/catalogue)
+- [Créations sur mesure](https://fekra3d.tn/sur-mesure)
+- [Contact](https://fekra3d.tn/contact)
+
+## Découverte machine
+
+- [Catalogue ARD](https://fekra3d.tn/.well-known/ai-catalog.json)

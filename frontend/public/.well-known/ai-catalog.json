@@ -1,0 +1,29 @@
+{
+  "specVersion": "1.0",
+  "host": {
+    "displayName": "Fekra3D",
+    "identifier": "https://fekra3d.tn",
+    "documentationUrl": "https://fekra3d.tn/llms.txt"
+  },
+  "entries": [
+    {
+      "identifier": "urn:air:fekra3d.tn:product-catalog",
+      "displayName": "Catalogue de produits Fekra3D",
+      "type": "text/html",
+      "url": "https://fekra3d.tn/catalogue",
+      "description": "Catalogue de créations imprimées en 3D avec prix et disponibilité, et demandes de produits personnalisés.",
+      "tags": ["impression 3D", "catalogue produits", "Tunisie"],
+      "capabilities": ["browse-products", "view-prices", "request-custom-design"],
+      "representativeQueries": [
+        "Quels produits imprimés en 3D sont disponibles chez Fekra3D ?",
+        "Quels sont les prix des créations Fekra3D ?",
+        "Comment demander une création imprimée en 3D sur mesure ?"
+      ],
+      "version": "1.0.0",
+      "publisher": {
+        "identifier": "https://fekra3d.tn",
+        "displayName": "Fekra3D"
+      }
+    }
+  ]
+}

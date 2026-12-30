@@ -7,6 +7,7 @@ export default function Seo({
   description,
   path = '/',
   image,
+  preloadImage,
   type = 'website',
   noindex = false,
   structuredData,
@@ -20,6 +21,7 @@ export default function Seo({
       <meta name="description" content={description} />
       <meta name="robots" content={noindex ? 'noindex, follow' : 'index, follow'} />
       <link rel="canonical" href={canonicalUrl} />
+      {preloadImage && <link rel="preload" as="image" href={preloadImage} fetchPriority="high" />}
       <meta property="og:type" content={type} />
       <meta property="og:url" content={canonicalUrl} />
       <meta property="og:title" content={title} />

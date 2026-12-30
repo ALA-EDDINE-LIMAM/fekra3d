@@ -43,7 +43,7 @@ export default function Footer() {
             </div>
           </div>
         </div>
-        <div className="mt-10 border-t border-slate-200 dark:border-white/10 pt-6 text-xs text-slate-500">
+        <div className="mt-10 border-t border-slate-200 dark:border-white/10 pt-6 text-xs text-slate-600 dark:text-slate-400">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
             <span>© 2026 fekra3D. Tous droits réservés.</span>
             <span>Conçu pour présenter les produits, les commandes et vos demandes personnalisées.</span>

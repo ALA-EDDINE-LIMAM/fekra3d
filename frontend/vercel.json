@@ -1,6 +1,32 @@
 {
   "headers": [
     {
+      "source": "/llms.txt",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "text/plain; charset=utf-8"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=3600"
+        }
+      ]
+    },
+    {
+      "source": "/.well-known/ai-catalog.json",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/ai-catalog+json; charset=utf-8"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=3600"
+        }
+      ]
+    },
+    {
       "source": "/",
       "headers": [
         {
@@ -30,7 +56,7 @@
   ],
   "rewrites": [
     {
-      "source": "/((?!google24707776dec0dec0\\.html$).*)",
+      "source": "/((?!google24707776dec0dec0\\.html$|llms\\.txt$|\\.well-known/ai-catalog\\.json$).*)",
       "destination": "/index.html"
     }
   ]
