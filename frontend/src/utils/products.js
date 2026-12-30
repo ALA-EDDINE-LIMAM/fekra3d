@@ -230,7 +230,7 @@ function writeApiCatalogCache(data) {
 
 export const fetchCatalog = () => {
   if (!productsRequest) {
-    productsRequest = fetchJson('/api/products')
+    productsRequest = fetchJson('/api/products', { cache: 'default' })
       .then((data) => {
         catalogCache = deduplicateProducts(data.map(normalizeProduct));
         writeApiCatalogCache(catalogCache);

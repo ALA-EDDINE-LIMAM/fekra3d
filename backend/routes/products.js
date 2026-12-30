@@ -3,6 +3,12 @@ const router = express.Router();
 const { Product, ProductVariant, Category } = require('../models');
 const authMiddleware = require('../utils/auth');
 
+const CATALOG_CACHE_TTL_MS = 30_000;
+let catalogCache;
+let catalogCacheExpiresAt = 0;
+let catalogRequest;
+let catalogGeneration = 0;
+
 const parseImages = (value, fallback = []) => {
   if (Array.isArray(value)) {
     return value.map((entry) => String(entry).trim()).filter(Boolean);
@@ -65,16 +71,65 @@ const buildProductData = (body, existingImages = []) => {
   };
 };
 
+const invalidateCatalogCache = () => {
+  catalogGeneration += 1;
+  catalogCache = undefined;
+  catalogCacheExpiresAt = 0;
+  catalogRequest = undefined;
+};
+
+const loadCatalog = async () => {
+  if (catalogCache && Date.now() < catalogCacheExpiresAt) {
+    return { products: catalogCache, cacheHit: true };
+  }
+
+  if (!catalogRequest) {
+    const generation = catalogGeneration;
+    let pendingRequest;
+    pendingRequest = (async () => {
+      const databaseStartedAt = process.hrtime.bigint();
+      const products = await Product.findAll({
+        include: [{ model: Category, attributes: ['name'] }]
+      });
+      const databaseDuration = Number(process.hrtime.bigint() - databaseStartedAt) / 1e6;
+      const serializationStartedAt = process.hrtime.bigint();
+      const serializedProducts = products.map(serializeProduct);
+      const serializationDuration = Number(process.hrtime.bigint() - serializationStartedAt) / 1e6;
+
+      if (generation === catalogGeneration) {
+        catalogCache = serializedProducts;
+        catalogCacheExpiresAt = Date.now() + CATALOG_CACHE_TTL_MS;
+      }
+
+      return {
+        products: serializedProducts,
+        cacheHit: false,
+        databaseDuration,
+        serializationDuration,
+      };
+    })().finally(() => {
+      if (catalogRequest === pendingRequest) {
+        catalogRequest = undefined;
+      }
+    });
+    catalogRequest = pendingRequest;
+  }
+
+  return catalogRequest;
+};
+
 // GET all products (catalogue)
 router.get('/', async (req, res) => {
   try {
-    const products = await Product.findAll({
-      include: [
-        { model: Category, attributes: ['name'] },
-        { model: ProductVariant, as: 'variants' }
-      ]
-    });
-    res.json(products.map(serializeProduct));
+    const catalog = await loadCatalog();
+    res.set('Cache-Control', 'public, max-age=30, s-maxage=30, stale-while-revalidate=60');
+    res.set(
+      'Server-Timing',
+      catalog.cacheHit
+        ? 'catalog-cache;desc="hit"'
+        : `db;dur=${catalog.databaseDuration.toFixed(1)}, serialize;dur=${catalog.serializationDuration.toFixed(1)}`
+    );
+    res.json(catalog.products);
   } catch (error) {
     res.status(500).json({ error: error.message });
   }
@@ -107,6 +162,7 @@ router.post('/', authMiddleware, async (req, res) => {
     const product = await Product.create(productData, {
       include: [{ model: ProductVariant, as: 'variants' }]
     });
+    invalidateCatalogCache();
 
     const createdProduct = await Product.findByPk(product.id, {
       include: [
@@ -138,6 +194,7 @@ router.put('/:id', authMiddleware, async (req, res) => {
     }
 
     await product.update(productData);
+    invalidateCatalogCache();
 
     const updatedProduct = await Product.findByPk(product.id, {
       include: [
@@ -160,6 +217,7 @@ router.delete('/:id', authMiddleware, async (req, res) => {
     if (!product) return res.status(404).json({ message: 'Product not found' });
 
     await product.destroy();
+    invalidateCatalogCache();
     res.status(204).send();
   } catch (error) {
     res.status(400).json({ error: error.message });
