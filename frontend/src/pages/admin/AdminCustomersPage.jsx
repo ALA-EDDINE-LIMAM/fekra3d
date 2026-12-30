@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import AdminShell from '../../components/AdminShell';
 import { apiBaseUrl } from '../../services/api';
-import { Mail, Phone, MapPin, AlertCircle, ShoppingBag, DollarSign } from 'lucide-react';
+import { Mail, Phone, MapPin, AlertCircle, ShoppingBag } from 'lucide-react';
 
 export default function AdminCustomersPage() {
   const [customers, setCustomers] = useState([]);

@@ -20,7 +20,7 @@ export default function Navbar() {
   const [searchQuery, setSearchQuery] = useState('');
   const [isSearchFocused, setIsSearchFocused] = useState(false);
   const navigate = useNavigate();
-  const allProducts = useProducts() || [];
+  const allProducts = useProducts();
   const location = useLocation();
 
   const isLinkActive = (path, category = null) => {

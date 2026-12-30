@@ -47,7 +47,7 @@ export default function AdminOrdersPage() {
     const token = localStorage.getItem('admin_token');
     fetch(`${apiBaseUrl}/api/orders`, {
       headers: {
-        'Authorization': Bearer ,
+        'Authorization': `Bearer ${token}`,
       }
     })
       .then(res => {
@@ -71,7 +71,7 @@ export default function AdminOrdersPage() {
         method: 'PUT',
         headers: { 
           'Content-Type': 'application/json',
-          'Authorization': Bearer ,
+          'Authorization': `Bearer ${token}`,
         },
         body: JSON.stringify({ status: newStatus })
       });
@@ -112,7 +112,7 @@ export default function AdminOrdersPage() {
         method: 'DELETE',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': Bearer ,
+          'Authorization': `Bearer ${token}`,
         },
         body: JSON.stringify({ orderIds: selectedOrderIds }),
       });

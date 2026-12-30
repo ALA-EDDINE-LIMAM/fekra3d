@@ -1,124 +1,14 @@
-import React, { useState, Suspense, useMemo, useRef, useEffect } from 'react';
+import { lazy, useState, Suspense, useMemo, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import PageShell from '../components/PageShell';
 import Seo, { SITE_URL } from '../components/Seo';
 import { useCart } from '../context/CartContext';
 import { parseProductColor, useProductById } from '../utils/products';
 import { resolveMediaUrl } from '../services/api';
-import '@google/model-viewer';
 import { Box, ChevronLeft, ChevronRight, Image as ImageIcon, Ruler, Scale, Layers, Star } from 'lucide-react';
-import { Canvas, useLoader } from '@react-three/fiber';
-import { OrbitControls, Stage } from '@react-three/drei';
-import { STLLoader } from 'three/examples/jsm/loaders/STLLoader';
-import { OBJLoader } from 'three/examples/jsm/loaders/OBJLoader';
-import { ThreeMFLoader } from 'three/examples/jsm/loaders/3MFLoader';
 
-class ErrorBoundary extends React.Component {
-  constructor(props) {
-    super(props);
-    this.state = { hasError: false };
-  }
-
-  static getDerivedStateFromError(error) {
-    return { hasError: true };
-  }
-
-  componentDidCatch(error, errorInfo) {
-    console.error("Erreur de chargement du modèle 3D:", error);
-  }
-
-  render() {
-    if (this.state.hasError) {
-      return (
-        <div className="flex h-full w-full flex-col items-center justify-center space-y-4 px-6 text-center">
-          <Box size={48} className="text-red-500 opacity-50" />
-          <h3 className="text-lg font-semibold text-slate-900 dark:text-white">Modèle non supporté ou invalide</h3>
-          <p className="max-w-xs text-sm leading-relaxed text-slate-500 dark:text-slate-400">
-            Le fichier importé n'a pas pu être lu. Assurez-vous d'utiliser un STL, OBJ ou 3MF valide.
-          </p>
-        </div>
-      );
-    }
-    return this.props.children;
-  }
-}
-
-function RawModel({ url, type, colors }) {
-  const Loader = type === 'obj' ? OBJLoader : type === '3mf' ? ThreeMFLoader : STLLoader;
-  const obj = useLoader(Loader, url);
-
-  const geometry = useMemo(() => {
-    if (type === 'stl') return obj;
-    return null;
-  }, [obj, type]);
-
-  useMemo(() => {
-    if (type === 'obj' || type === '3mf') {
-      let meshIndex = 0;
-      obj.traverse((child) => {
-        if (child.isMesh) {
-          const colorToApply = colors[meshIndex % colors.length] || colors[0];
-          if (colorToApply) {
-            if (!child.material.clone) return;
-            child.material = child.material.clone();
-            child.material.color.set(colorToApply);
-          }
-          meshIndex++;
-        }
-      });
-    }
-  }, [obj, type, colors]);
-
-  if (type === 'stl') {
-    return (
-      <mesh geometry={geometry}>
-        <meshStandardMaterial color={colors[0] || '#cbd5e1'} />
-      </mesh>
-    );
-  }
-
-  return <primitive object={obj} />;
-}
-
-function RawModelViewer({ url, colors }) {
-  const lowerUrl = url?.toLowerCase() || '';
-  const isObj = lowerUrl.endsWith('.obj') || lowerUrl.includes('model/obj');
-  const is3mf = lowerUrl.endsWith('.3mf') || lowerUrl.includes('model/3mf');
-  const type = isObj ? 'obj' : is3mf ? '3mf' : 'stl';
-
-  return (
-    <div className="h-[20rem] w-full bg-slate-100 dark:bg-[#0f172a] sm:h-[24rem]">
-      <ErrorBoundary>
-        <Canvas shadows camera={{ position: [0, 0, 150], fov: 50 }}>
-          <Suspense fallback={null}>
-            <Stage environment="city" intensity={0.5}>
-              <RawModel url={url} type={type} colors={colors} />
-            </Stage>
-          </Suspense>
-          <OrbitControls autoRotate />
-        </Canvas>
-      </ErrorBoundary>
-    </div>
-  );
-}
-
-const hexToRgbaNormalized = (hex) => {
-  if (!hex || typeof hex !== 'string') return [1, 1, 1, 1];
-  let c = hex.trim();
-  if (c.startsWith('#')) {
-    c = c.substring(1);
-  }
-  if (c.length === 3) {
-    c = c[0] + c[0] + c[1] + c[1] + c[2] + c[2];
-  }
-  if (c.length === 6) {
-    const r = parseInt(c.substring(0, 2), 16) / 255;
-    const g = parseInt(c.substring(2, 4), 16) / 255;
-    const b = parseInt(c.substring(4, 6), 16) / 255;
-    return [r, g, b, 1.0];
-  }
-  return [1, 1, 1, 1];
-};
+const RawModelViewer = lazy(() => import('../components/RawModelViewer'));
+const GoogleModelViewer = lazy(() => import('../components/GoogleModelViewer'));
 
 function ProductGallery({ product, selectedColors }) {
   const resolvedImages = useMemo(() => {
@@ -135,7 +25,6 @@ function ProductGallery({ product, selectedColors }) {
 
   const [mainImage, setMainImage] = useState(resolvedImages.mainImage);
   const [viewMode, setViewMode] = useState('2d');
-  const modelViewerRef = useRef(null);
 
   const isUnsupportedFormat = (url) => {
     if (!url) return false;
@@ -167,57 +56,31 @@ function ProductGallery({ product, selectedColors }) {
     setMainImage(resolvedImages.galleryImages[nextIndex]);
   };
 
-  useEffect(() => {
-    const modelViewer = modelViewerRef.current;
-    if (!modelViewer) return;
-
-    const applyColors = () => {
-      if (modelViewer.model && modelViewer.model.materials) {
-        modelViewer.model.materials.forEach((material, index) => {
-          const color = selectedColors[index % selectedColors.length] || selectedColors[0];
-          if (color) {
-            const rgba = hexToRgbaNormalized(color);
-            material.pbrMetallicRoughness.setBaseColorFactor(rgba);
-          }
-        });
-      }
-    };
-
-    modelViewer.addEventListener('load', applyColors);
-    applyColors();
-
-    return () => {
-      modelViewer.removeEventListener('load', applyColors);
-    };
-  }, [selectedColors, viewMode]);
-
   return (
     <div className="mx-auto w-full max-w-[34rem] space-y-4">
       <div className="group relative overflow-hidden rounded-[1.75rem] border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#0c1420]">
         {viewMode === '3d' ? (
-          unsupported ? (
-            <RawModelViewer url={modelUrl} colors={selectedColors} />
-          ) : (
-            <model-viewer
-              ref={modelViewerRef}
-              src={modelUrl || "https://modelviewer.dev/shared-assets/models/Astronaut.glb"}
-              camera-controls
-              auto-rotate
-              ar
-              shadow-intensity="1"
-              style={{ width: '100%', height: '24rem', backgroundColor: '#0f172a' }}
-            ></model-viewer>
-          )
+          <Suspense fallback={<div className="h-[20rem] w-full sm:h-[24rem]" aria-label="Chargement du visualiseur 3D" />}>
+            {unsupported
+              ? <RawModelViewer url={modelUrl} colors={selectedColors} />
+              : <GoogleModelViewer url={modelUrl} colors={selectedColors} />}
+          </Suspense>
         ) : (
           <div className="relative flex h-[20rem] w-full items-center justify-center overflow-hidden bg-slate-100 dark:bg-slate-950 sm:h-[24rem]">
             <img 
               src={mainImage} 
               alt="" 
+              width="800"
+              height="600"
+              aria-hidden="true"
               className="absolute inset-0 h-full w-full object-cover blur-md opacity-45 scale-110 pointer-events-none select-none" 
             />
             <img 
               src={mainImage} 
               alt={product.name} 
+              width="800"
+              height="600"
+              sizes="(max-width: 640px) 100vw, 34rem"
               loading="eager"
               fetchPriority="high"
               decoding="async"
@@ -291,7 +154,10 @@ function ProductGallery({ product, selectedColors }) {
               <img
                 src={image}
                 alt={`${product.name} - Vue ${index + 1}`}
+                width="160"
+                height="160"
                 loading="lazy"
+                fetchPriority="low"
                 decoding="async"
                 className="aspect-square w-full rounded-xl object-cover"
               />
@@ -315,10 +181,15 @@ export default function ProductPage() {
   const product = useProductById(id);
 
   const customizablePartsCount = product?.customizableParts || 1;
-  const availableColors = Array.isArray(product?.colors)
-    ? product.colors.filter(Boolean).map(parseProductColor).filter((color) => color.name)
-    : [];
-  const availableMaterials = Array.isArray(product?.materials) ? product.materials.filter(Boolean) : [];
+  const availableColors = useMemo(() => (
+    Array.isArray(product?.colors)
+      ? product.colors.filter(Boolean).map(parseProductColor).filter((color) => color.name)
+      : []
+  ), [product?.colors]);
+  const availableMaterials = useMemo(
+    () => (Array.isArray(product?.materials) ? product.materials.filter(Boolean) : []),
+    [product?.materials]
+  );
   const [selectedColors, setSelectedColors] = useState(() => {
     return availableColors.length > 0
       ? Array.from({ length: customizablePartsCount }).map(() => availableColors[0].name)
@@ -331,8 +202,16 @@ export default function ProductPage() {
     customizableParts: customizablePartsCount,
   }), [selectedColors, selectedMaterial, customizablePartsCount]);
 
+  const productImages = product?.images;
+  const productImageFallback = product?.image ?? product?.image_url ?? '';
+  const productImage = useMemo(() => {
+    const gallery = Array.isArray(productImages) ? productImages : [];
+    const nextImages = gallery.map(resolveMediaUrl).filter(Boolean);
+    return resolveMediaUrl(productImageFallback) || nextImages[0] || '';
+  }, [productImages, productImageFallback]);
+
   useEffect(() => {
-    if (!product) {
+    if (!product?.id) {
       return;
     }
 
@@ -342,7 +221,7 @@ export default function ProductPage() {
         : []
     );
     setSelectedMaterial(availableMaterials[0] ?? '');
-  }, [product?.id]);
+  }, [product?.id, availableColors, availableMaterials, customizablePartsCount]);
 
   if (!product) {
     return (
@@ -354,15 +233,6 @@ export default function ProductPage() {
       </PageShell>
     );
   }
-
-  const productImage = useMemo(() => {
-    const gallery = Array.isArray(product?.images) ? product.images : [];
-    const fallback = product?.image ?? product?.image_url ?? '';
-    const nextImages = gallery.map(resolveMediaUrl).filter(Boolean);
-    const primary = resolveMediaUrl(fallback) || nextImages[0] || '';
-
-    return primary;
-  }, [product?.image, product?.image_url, product?.images]);
 
   const technicalInfo = [
     { label: 'Matériau', value: selectedMaterial || 'Standard' },

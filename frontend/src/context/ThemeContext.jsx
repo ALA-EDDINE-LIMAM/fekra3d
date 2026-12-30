@@ -13,7 +13,9 @@ export default function ThemeProvider({ children }) {
     try {
       const stored = localStorage.getItem('theme');
       if (stored) return stored;
-    } catch {}
+    } catch {
+      // Continue with the system preference when storage is unavailable.
+    }
     if (window.matchMedia) {
       return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
     }
@@ -27,7 +29,9 @@ export default function ThemeProvider({ children }) {
     }
     try {
       localStorage.setItem('theme', theme);
-    } catch {}
+    } catch {
+      // Theme persistence is optional when storage is unavailable.
+    }
   }, [theme]);
 
   const toggleTheme = () => setTheme((t) => (t === 'dark' ? 'light' : 'dark'));

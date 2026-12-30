@@ -56,7 +56,6 @@ export default function CheckoutPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
   const [trackingCode, setTrackingCode] = useState('');
-  const [emailSent, setEmailSent] = useState(null);
 
   const shippingCost = formData.shippingMethod === 'home' ? 7.000 : 0.000;
   const finalTotal = totalPrice + shippingCost;
@@ -114,7 +113,6 @@ export default function CheckoutPage() {
       if (response.ok) {
         const data = await response.json();
         setTrackingCode(data.tracking_code || (data.order && data.order.tracking_code) || '');
-        setEmailSent(Boolean(data.email_sent));
         setShowSuccess(true);
         clearCart();
       } else {

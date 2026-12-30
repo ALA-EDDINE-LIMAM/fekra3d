@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ArrowRight, ChevronRight, Sparkles, ShoppingCart, Eye, Paperclip } from 'lucide-react';
+import { ArrowRight, ChevronRight, ShoppingCart, Eye, Paperclip } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useProducts } from '../utils/products';
 import { useCart } from '../context/CartContext';
