@@ -113,6 +113,8 @@ export default function Navbar() {
           <div className="flex items-center gap-4 flex-1">
             <button
               onClick={() => setIsSidebarOpen(true)}
+              aria-label="Ouvrir le menu"
+              aria-expanded={isSidebarOpen}
               className="text-slate-900 dark:text-white hover:text-[#47d7c6] transition-colors"
             >
               <Menu size={24} />
@@ -151,13 +153,14 @@ export default function Navbar() {
               <form ref={desktopSearchRef} onSubmit={handleSearch} className="hidden sm:flex items-center relative">
                 <input
                   type="text"
+                  aria-label="Rechercher des produits"
                   placeholder="Rechercher..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   onFocus={() => setIsSearchFocused(true)}
                   className="bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-full py-1.5 pl-4 pr-10 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-[#47d7c6] w-48 lg:w-64"
                 />
-                <button type="submit" className="absolute right-3 text-slate-500 hover:text-[#47d7c6]">
+                <button type="submit" aria-label="Lancer la recherche" className="absolute right-3 min-h-11 min-w-11 text-slate-500 hover:text-[#47d7c6]">
                   <Search size={16} />
                 </button>
                 {isSearchFocused && searchQuery.trim() && (
@@ -175,7 +178,7 @@ export default function Navbar() {
                             className="group flex items-center gap-4 px-4 py-3 hover:bg-slate-50 dark:hover:bg-white/5 transition-colors border-b border-slate-100 dark:border-white/5 last:border-0"
                           >
                             <div className="h-12 w-12 bg-white dark:bg-slate-900/50 rounded overflow-hidden flex items-center justify-center shrink-0 border border-slate-100 dark:border-white/5">
-                              <img src={product.image} alt={product.name} className="h-full w-full object-cover" />
+                              <img src={product.image} alt={product.name} width="48" height="48" loading="lazy" decoding="async" className="h-full w-full object-cover" />
                             </div>
                             <div className="flex flex-col flex-1">
                               <span className="text-sm font-semibold text-slate-900 dark:text-white group-hover:text-[#47d7c6] transition-colors line-clamp-2 leading-tight mb-1">{product.name}</span>
@@ -221,7 +224,8 @@ export default function Navbar() {
 
               <Link
                 to="/panier"
-                className="relative inline-flex items-center justify-center text-slate-700 dark:text-white transition-colors hover:text-[#47d7c6]"
+                aria-label={`Voir le panier${totalItems > 0 ? `, ${totalItems} article${totalItems > 1 ? 's' : ''}` : ''}`}
+                className="relative inline-flex min-h-11 min-w-11 items-center justify-center text-slate-700 dark:text-white transition-colors hover:text-[#47d7c6]"
               >
                 <ShoppingCart size={24} />
                 {totalItems > 0 && (
@@ -240,6 +244,7 @@ export default function Navbar() {
             <form onSubmit={(e) => { setIsMobileSearchOpen(false); handleSearch(e); }} className="relative flex items-center">
               <input
                 type="text"
+                aria-label="Rechercher un produit"
                 placeholder="Rechercher un produit..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
@@ -247,7 +252,7 @@ export default function Navbar() {
                 className="w-full bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl py-3 pl-4 pr-12 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-[#47d7c6] shadow-inner"
                 autoFocus
               />
-              <button type="submit" className="absolute right-4 text-slate-500 hover:text-[#47d7c6] p-2">
+              <button type="submit" aria-label="Lancer la recherche" className="absolute right-3 min-h-11 min-w-11 text-slate-500 hover:text-[#47d7c6] p-2">
                 <Search size={18} />
               </button>
             </form>
@@ -267,7 +272,7 @@ export default function Navbar() {
                         className="group flex items-center gap-4 px-4 py-3 hover:bg-slate-50 dark:hover:bg-white/5 transition-colors border-b border-slate-100 dark:border-white/5 last:border-0"
                       >
                         <div className="h-12 w-12 bg-white dark:bg-slate-900/50 rounded overflow-hidden flex items-center justify-center shrink-0 border border-slate-100 dark:border-white/5">
-                          <img src={product.image} alt={product.name} className="h-full w-full object-cover" />
+                          <img src={product.image} alt={product.name} width="48" height="48" loading="lazy" decoding="async" className="h-full w-full object-cover" />
                         </div>
                         <div className="flex flex-col flex-1">
                           <span className="text-sm font-semibold text-slate-900 dark:text-white group-hover:text-[#47d7c6] transition-colors line-clamp-2 leading-tight mb-1">{product.name}</span>

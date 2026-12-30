@@ -321,7 +321,7 @@ export default function CheckoutPage() {
               {cartItems.map((item, idx) => (
                 <div key={item.id || idx} className="flex items-center gap-4">
                   <div className="relative w-16 h-16 rounded-lg bg-slate-100 dark:bg-black/40 border border-slate-200 dark:border-white/10 overflow-hidden flex-shrink-0">
-                    {(item.product?.image || item.product?.image_url) && <img src={item.product.image || item.product.image_url} alt={item.product.name} className="w-full h-full object-cover" />}
+                    {(item.product?.image || item.product?.image_url) && <img src={item.product.image || item.product.image_url} alt={item.product.name} width="64" height="64" className="w-full h-full object-cover" />}
                     <span className="absolute -top-2 -right-2 bg-slate-600 text-white text-xs w-5 h-5 flex items-center justify-center rounded-full z-10">
                       {item.quantity}
                     </span>

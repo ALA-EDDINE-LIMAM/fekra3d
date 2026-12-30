@@ -60,7 +60,7 @@ export default function PanierPage() {
                 
                 {/* Image Box */}
                 <div className="aspect-square w-full shrink-0 overflow-hidden rounded-xl bg-white dark:bg-[#0c1420] sm:w-36 border border-slate-200 dark:border-white/10 relative">
-                  <img src={item.product.image} alt={item.product.name} className="h-full w-full object-cover transition-transform duration-500 hover:scale-105" />
+                  <img src={item.product.image} alt={item.product.name} width="144" height="144" className="h-full w-full object-cover transition-transform duration-500 hover:scale-105" />
                 </div>
 
                 {/* Details */}

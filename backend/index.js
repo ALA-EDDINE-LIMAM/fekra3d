@@ -159,9 +159,29 @@ app.get('/api/media/:id', async (req, res, next) => {
       return res.status(404).json({ error: 'Image introuvable.' });
     }
 
-    res.type(media.mime_type);
+    const requestedWidth = Number.parseInt(req.query.width, 10);
+    const width = [320, 480, 640, 960, 1200].includes(requestedWidth) ? requestedWidth : null;
+    const wantsWebp = req.query.format === 'webp';
+
     res.set('Cache-Control', 'public, max-age=31536000, immutable');
-    return res.send(media.data);
+
+    if (!width && !wantsWebp) {
+      res.type(media.mime_type);
+      return res.send(media.data);
+    }
+
+    let image = sharp(media.data);
+    if (width) {
+      image = image.resize({ width, withoutEnlargement: true });
+    }
+    if (wantsWebp) {
+      image = image.webp({ quality: 78, effort: 4 });
+      res.type('image/webp');
+    } else {
+      res.type(media.mime_type);
+    }
+
+    return res.send(await image.toBuffer());
   } catch (error) {
     return next(error);
   }

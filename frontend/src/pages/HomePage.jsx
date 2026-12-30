@@ -107,7 +107,15 @@ export default function HomePage() {
             {/* Center Content (Printer perfectly centered, shorter height) */}
             <div className="flex flex-1 justify-center items-center relative h-[140px] sm:h-[200px] md:h-[280px] z-10 px-0 sm:px-4">
                <div className="absolute inset-0 bg-[#47d7c6] rounded-full blur-[40px] sm:blur-[80px] opacity-10"></div>
-               <img src="/printer.png" alt="Imprimante 3D" className="object-contain h-full w-auto drop-shadow-[0_20px_40px_rgba(0,0,0,0.6)] relative z-10" />
+               <img
+                 src="/printer.png"
+                 alt="Imprimante 3D"
+                 width="384"
+                 height="520"
+                 decoding="async"
+                 fetchPriority="high"
+                 className="object-contain h-full w-auto drop-shadow-[0_20px_40px_rgba(0,0,0,0.6)] relative z-10"
+               />
             </div>
 
             {/* Right Content Area (Product Card) */}
@@ -119,6 +127,8 @@ export default function HomePage() {
                         key={activeProduct.id}
                         src={activeProduct.image}
                         alt={activeProduct.name}
+                        width="400"
+                        height="300"
                         loading="eager"
                         fetchPriority="high"
                         decoding="async"
@@ -173,7 +183,7 @@ export default function HomePage() {
           <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
             {momentProducts.length === 0 ? Array.from({ length: 10 }, (_, index) => (
               <ProductCardSkeleton key={`home-skeleton-${index}`} />
-            )) : momentProducts.map((product) => {
+            )) : momentProducts.map((product, index) => {
               const discount = product.originalPrice && product.originalPrice > product.price 
                 ? Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100) 
                 : 0;
@@ -189,8 +199,11 @@ export default function HomePage() {
                   <img 
                     src={product.image} 
                     alt={product.name} 
-                    loading={product === momentProducts[0] ? 'eager' : 'lazy'}
-                    fetchPriority={product === momentProducts[0] ? 'high' : 'auto'}
+                    width="400"
+                    height="300"
+                    sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 20vw"
+                    loading={index < 5 ? 'eager' : 'lazy'}
+                    fetchPriority={index === 0 ? 'high' : 'auto'}
                     decoding="async"
                     onError={(event) => {
                       const sameProductImage = product.images?.find((image) => image !== product.image);

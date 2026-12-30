@@ -132,7 +132,7 @@ export default function SuiviPage() {
                   {orderData.items?.map(item => (
                     <div key={item.id} className="flex items-center gap-4">
                       <div className="w-16 h-16 rounded-xl bg-slate-100 dark:bg-black/40 border border-slate-200 dark:border-white/10 overflow-hidden flex-shrink-0">
-                        {item.product_image && <img src={item.product_image} alt={item.product_name} className="w-full h-full object-cover" />}
+                        {item.product_image && <img src={item.product_image} alt={item.product_name} width="64" height="64" loading="lazy" decoding="async" className="w-full h-full object-cover" />}
                       </div>
                       <div className="flex-1">
                         <h4 className="text-slate-900 dark:text-white font-medium">{item.product_name || 'Produit'}</h4>

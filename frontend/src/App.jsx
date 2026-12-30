@@ -1,22 +1,23 @@
-import { useEffect, useLayoutEffect } from 'react';
+import { lazy, Suspense, useEffect, useLayoutEffect } from 'react';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import HomePage from './pages/HomePage';
-import CataloguePage from './pages/CataloguePage';
-import ProductPage from './pages/ProductPage';
-import ContactPage from './pages/ContactPage';
-import PanierPage from './pages/PanierPage';
-import CheckoutPage from './pages/CheckoutPage';
-import SuiviPage from './pages/SuiviPage';
-import SurMesurePage from './pages/SurMesurePage';
-import LoginPage from './pages/admin/LoginPage';
-import AdminDashboardPage from './pages/admin/AdminDashboardPage';
-import AdminCustomersPage from './pages/admin/AdminCustomersPage';
-import AdminOrdersPage from './pages/admin/AdminOrdersPage';
-import AdminProductsPage from './pages/admin/AdminProductsPage';
-import AdminSettingsPage from './pages/admin/AdminSettingsPage';
-import AdminCustomRequestsPage from './pages/admin/AdminCustomRequestsPage';
+
+const CataloguePage = lazy(() => import('./pages/CataloguePage'));
+const ProductPage = lazy(() => import('./pages/ProductPage'));
+const ContactPage = lazy(() => import('./pages/ContactPage'));
+const PanierPage = lazy(() => import('./pages/PanierPage'));
+const CheckoutPage = lazy(() => import('./pages/CheckoutPage'));
+const SuiviPage = lazy(() => import('./pages/SuiviPage'));
+const SurMesurePage = lazy(() => import('./pages/SurMesurePage'));
+const LoginPage = lazy(() => import('./pages/admin/LoginPage'));
+const AdminDashboardPage = lazy(() => import('./pages/admin/AdminDashboardPage'));
+const AdminCustomersPage = lazy(() => import('./pages/admin/AdminCustomersPage'));
+const AdminOrdersPage = lazy(() => import('./pages/admin/AdminOrdersPage'));
+const AdminProductsPage = lazy(() => import('./pages/admin/AdminProductsPage'));
+const AdminSettingsPage = lazy(() => import('./pages/admin/AdminSettingsPage'));
+const AdminCustomRequestsPage = lazy(() => import('./pages/admin/AdminCustomRequestsPage'));
 import ScrollToTopButton from './components/ScrollToTopButton.jsx';
 import { ADMIN_PATH } from './config/adminConfig';
 
@@ -42,7 +43,8 @@ export default function App() {
     <div className="flex min-h-screen flex-col">
       {!isAdminRoute && <Navbar />}
       <main className={`flex-1 ${!isAdminRoute ? 'pt-16' : ''}`}>
-        <Routes>
+        <Suspense fallback={<div className="min-h-[50vh]" aria-label="Chargement de la page" />}>
+          <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/catalogue" element={<CataloguePage />} />
           <Route path="/contact" element={<ContactPage />} />
@@ -75,7 +77,8 @@ export default function App() {
           )}
 
           <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
+          </Routes>
+        </Suspense>
       </main>
       {!isAdminRoute && <Footer />}
       {!isAdminRoute && <ScrollToTopButton />}
