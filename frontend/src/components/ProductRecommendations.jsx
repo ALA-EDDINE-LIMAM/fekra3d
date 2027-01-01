@@ -15,14 +15,14 @@ function RecommendationSection({ title, products, onAddToCart }) {
   }
 
   return (
-    <section aria-labelledby={`recommendations-${title}`} className="mt-10 sm:mt-12">
+    <section aria-labelledby={`recommendations-${title}`} className="mt-8 sm:mt-10">
       <h2 id={`recommendations-${title}`} className="text-xl font-bold text-slate-900 dark:text-white sm:text-2xl">
         {title}
       </h2>
       <div
         role="list"
-        aria-label={`Carrousel de ${title.toLowerCase()}`}
-        className="mt-5 flex snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain pb-3 md:grid md:grid-cols-3 md:overflow-visible lg:grid-cols-4"
+        aria-label={`Liste de ${title.toLowerCase()}`}
+        className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-5"
       >
         {products.map((product) => {
           const image = product.image || product.image_url || product.images?.[0] || '';
@@ -31,12 +31,12 @@ function RecommendationSection({ title, products, onAddToCart }) {
             <article
               key={product.id}
               role="listitem"
-              className="flex min-w-[78%] snap-start flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white/80 shadow-sm transition hover:-translate-y-1 hover:shadow-lg dark:border-white/10 dark:bg-[#0c1420]/80 sm:min-w-[44%] md:min-w-0"
+              className="flex min-w-0 flex-col overflow-hidden rounded-xl border border-slate-200 bg-white/80 shadow-sm transition hover:-translate-y-1 hover:shadow-lg dark:border-white/10 dark:bg-[#0c1420]/80"
             >
               <Link
                 to={`/produit/${product.id}`}
                 aria-label={`Voir ${product.name}`}
-                className="flex aspect-[4/3] items-center justify-center overflow-hidden bg-slate-50 dark:bg-slate-950/60"
+                className="flex h-[132px] items-center justify-center overflow-hidden bg-slate-50 dark:bg-slate-950/60 sm:h-[150px] lg:h-[168px]"
               >
                 {image ? (
                   <img
@@ -44,7 +44,7 @@ function RecommendationSection({ title, products, onAddToCart }) {
                     alt={product.name}
                     width="400"
                     height="300"
-                    sizes="(max-width: 640px) 78vw, (max-width: 1024px) 44vw, 25vw"
+                    sizes="(max-width: 767px) 50vw, (max-width: 1023px) 33vw, 20vw"
                     loading="lazy"
                     decoding="async"
                     className="h-full w-full object-contain transition-transform duration-300 hover:scale-105"
@@ -54,14 +54,14 @@ function RecommendationSection({ title, products, onAddToCart }) {
                 )}
               </Link>
 
-              <div className="flex flex-1 flex-col p-4">
+              <div className="flex flex-1 flex-col p-3">
                 <Link
                   to={`/produit/${product.id}`}
-                  className="line-clamp-2 min-h-10 text-sm font-semibold text-slate-900 transition-colors hover:text-[#0f766e] dark:text-white dark:hover:text-[#47d7c6]"
+                  className="line-clamp-2 min-h-[2.5rem] text-sm font-semibold text-slate-900 transition-colors hover:text-[#0f766e] dark:text-white dark:hover:text-[#47d7c6]"
                 >
                   {product.name}
                 </Link>
-                <div className="mt-auto flex items-center justify-between gap-3 pt-4">
+                <div className="mt-auto flex items-center justify-between gap-2 pt-3">
                   <span className="text-sm font-bold text-slate-900 dark:text-[#47d7c6]">
                     {formatPrice(product.price)}
                   </span>
@@ -69,10 +69,10 @@ function RecommendationSection({ title, products, onAddToCart }) {
                     type="button"
                     onClick={() => onAddToCart(product)}
                     aria-label={`Ajouter ${product.name} au panier`}
-                    className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-[#47d7c6] px-3 text-xs font-bold text-slate-950 transition hover:bg-emerald-300 focus:outline-none focus:ring-2 focus:ring-[#47d7c6] focus:ring-offset-2 dark:focus:ring-offset-[#0c1420]"
+                    className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#47d7c6] text-xs font-bold text-slate-950 transition hover:bg-emerald-300 focus:outline-none focus:ring-2 focus:ring-[#47d7c6] focus:ring-offset-2 dark:focus:ring-offset-[#0c1420]"
                   >
                     <ShoppingCart size={15} />
-                    <span>Ajouter</span>
+                    <span className="sr-only">Ajouter</span>
                   </button>
                 </div>
               </div>
@@ -87,7 +87,7 @@ function RecommendationSection({ title, products, onAddToCart }) {
 export default function ProductRecommendations({ product, catalog }) {
   const { addToCart } = useCart();
   const groups = useMemo(
-    () => getProductRecommendationGroups(product, catalog),
+    () => getProductRecommendationGroups(product, catalog, 5),
     [product, catalog]
   );
 
@@ -100,7 +100,7 @@ export default function ProductRecommendations({ product, catalog }) {
   };
 
   return (
-    <div className="mt-12 border-t border-slate-200 pt-8 dark:border-white/10 sm:mt-16 sm:pt-10">
+    <div className="mt-10 border-t border-slate-200 pt-7 dark:border-white/10 sm:mt-12 sm:pt-8">
       <RecommendationSection
         title="Produits complémentaires"
         products={groups.complementary}
