@@ -1,4 +1,5 @@
-import { createContext, useContext, useEffect, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import MiniCartModal from '../components/MiniCartModal';
 
 const CartContext = createContext(undefined);
 
@@ -58,6 +59,7 @@ export function CartProvider({ children }) {
       return [];
     }
   });
+  const [recentlyAdded, setRecentlyAdded] = useState(null);
 
   useEffect(() => {
     window.localStorage.setItem('fekra3d_cart', JSON.stringify(items));
@@ -67,6 +69,7 @@ export function CartProvider({ children }) {
     const normalizedCustomization = normalizeCustomization(product, customization);
     const itemId = createCartItemId(product.id, normalizedCustomization);
 
+    setRecentlyAdded({ product, quantity });
     setItems((previousItems) => {
       const existingItem = previousItems.find((item) => item.id === itemId);
       if (existingItem) {
@@ -96,6 +99,7 @@ export function CartProvider({ children }) {
   };
 
   const clearCart = () => setItems([]);
+  const dismissMiniCart = useCallback(() => setRecentlyAdded(null), []);
 
   const totalItems = items.reduce((sum, item) => sum + item.quantity, 0);
   const totalPrice = items.reduce((sum, item) => sum + item.product.price * item.quantity, 0);
@@ -107,9 +111,16 @@ export function CartProvider({ children }) {
     clearCart,
     totalItems,
     totalPrice,
+    recentlyAdded,
+    dismissMiniCart,
   };
 
-  return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
+  return (
+    <CartContext.Provider value={value}>
+      {children}
+      <MiniCartModal />
+    </CartContext.Provider>
+  );
 }
 
 export function useCart() {
