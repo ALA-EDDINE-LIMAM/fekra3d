@@ -2,88 +2,12 @@ import { useEffect, useMemo, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { Check, CheckCircle2, ShoppingBag, ShoppingCart, X } from 'lucide-react';
 import { useCart } from '../context/CartContext';
-import { parseProductColor, products as fallbackProducts, useProducts } from '../utils/products';
-
-const getComplementaryIds = (product) => {
-  const relationFields = [
-    'complementaryProducts',
-    'complementary_products',
-    'complementaryProductIds',
-    'complementary_product_ids',
-    'relatedProducts',
-    'related_products',
-  ];
-
-  return relationFields
-    .flatMap((field) => {
-      const related = product?.[field];
-      return Array.isArray(related) ? related : [];
-    })
-    .map((related) => (typeof related === 'object' ? related?.id : related))
-    .filter((id) => id !== undefined && id !== null)
-    .map(String);
-};
-
-const getPopularityScore = (product) => {
-  const values = [
-    product.salesCount,
-    product.sales_count,
-    product.soldCount,
-    product.sold_count,
-    product.ordersCount,
-    product.orders_count,
-    product.popularity,
-    product.rating,
-  ];
-  return values.reduce((score, value) => score + (Number(value) || 0), 0);
-};
-
-const getRecommendations = (addedProduct, catalog) => {
-  const availableProducts = [...catalog, ...fallbackProducts].filter(
-    (product, index, list) => list.findIndex((candidate) => String(candidate.id) === String(product.id)) === index
-  );
-  const candidates = availableProducts.filter(
-    (product) => String(product.id) !== String(addedProduct.id)
-  );
-
-  const complementaryIds = new Set(getComplementaryIds(addedProduct));
-  const complementaryProducts = candidates.filter((product) => complementaryIds.has(String(product.id)));
-  if (complementaryProducts.length) {
-    return { products: complementaryProducts.slice(0, 3), label: 'Idées complémentaires' };
-  }
-
-  const category = String(addedProduct.category || '').trim().toLocaleLowerCase();
-  const sameCategoryProducts = category
-    ? candidates
-      .filter((product) => String(product.category || '').trim().toLocaleLowerCase() === category)
-      .sort((first, second) => getPopularityScore(second) - getPopularityScore(first))
-    : [];
-  if (sameCategoryProducts.length) {
-    const hasSalesData = sameCategoryProducts.some((product) => getPopularityScore(product) > 0);
-    return {
-      products: sameCategoryProducts.slice(0, 3),
-      label: hasSalesData ? 'Meilleures ventes de la catégorie' : 'À découvrir dans la même catégorie',
-    };
-  }
-
-  const popularProducts = candidates.sort(
-    (first, second) => getPopularityScore(second) - getPopularityScore(first)
-  );
-  return { products: popularProducts.slice(0, 3), label: 'Produits populaires' };
-};
-
-const getDefaultCustomization = (product) => {
-  const customizableParts = Number(product.customizableParts) || 1;
-  const firstColor = Array.isArray(product.colors) && product.colors.length
-    ? parseProductColor(product.colors[0]).name
-    : '';
-
-  return {
-    colors: firstColor ? Array.from({ length: customizableParts }, () => firstColor) : [],
-    material: Array.isArray(product.materials) ? product.materials[0] || '' : '',
-    customizableParts,
-  };
-};
+import { useProducts } from '../utils/products';
+import {
+  getDefaultProductCustomization,
+  getProductPopularityScore,
+  getProductRecommendationGroups,
+} from '../utils/productRecommendations';
 
 const formatPrice = (price) => `${Number(price || 0).toFixed(3)} TND`;
 
@@ -99,10 +23,22 @@ function MiniCartModal() {
     totalPrice,
   } = useCart();
 
-  const recommendationSet = useMemo(
-    () => (recentlyAdded ? getRecommendations(recentlyAdded.product, catalog) : { products: [], label: '' }),
+  const recommendations = useMemo(
+    () => (recentlyAdded
+      ? getProductRecommendationGroups(recentlyAdded.product, catalog, 3)
+      : { complementary: [], similar: [], popular: [] }),
     [catalog, recentlyAdded]
   );
+  const recommendationSet = recommendations.complementary.length
+    ? { products: recommendations.complementary, label: 'Idées complémentaires' }
+    : recommendations.similar.length
+      ? {
+        products: recommendations.similar,
+        label: recommendations.similar.some((product) => getProductPopularityScore(product) > 0)
+          ? 'Meilleures ventes de la catégorie'
+          : 'À découvrir dans la même catégorie',
+      }
+      : { products: recommendations.popular, label: 'Produits populaires' };
 
   useEffect(() => {
     if (!recentlyAdded) {
@@ -279,7 +215,7 @@ function MiniCartModal() {
                         </div>
                         <button
                           type="button"
-                          onClick={() => addToCart(product, 1, getDefaultCustomization(product))}
+                          onClick={() => addToCart(product, 1, getDefaultProductCustomization(product))}
                           aria-label={`Ajouter ${product.name} au panier`}
                           className="mt-2 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#47d7c6] text-slate-950 transition hover:bg-emerald-300 focus:outline-none focus:ring-2 focus:ring-[#47d7c6] focus:ring-offset-2 dark:focus:ring-offset-[#0c1420] sm:mt-3 sm:h-8 sm:w-full sm:gap-2 sm:rounded-xl"
                         >

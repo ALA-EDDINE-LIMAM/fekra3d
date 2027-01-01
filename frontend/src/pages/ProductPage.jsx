@@ -2,8 +2,9 @@ import { lazy, useState, Suspense, useMemo, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import PageShell from '../components/PageShell';
 import Seo, { SITE_URL } from '../components/Seo';
+import ProductRecommendations from '../components/ProductRecommendations';
 import { useCart } from '../context/CartContext';
-import { parseProductColor, useProductById } from '../utils/products';
+import { parseProductColor, useProducts } from '../utils/products';
 import { resolveMediaUrl } from '../services/api';
 import { Box, ChevronLeft, ChevronRight, Image as ImageIcon, Ruler, Scale, Layers, Star } from 'lucide-react';
 
@@ -178,7 +179,8 @@ function ProductGallery({ product, selectedColors }) {
 export default function ProductPage() {
   const { id } = useParams();
   const { addToCart } = useCart();
-  const product = useProductById(id);
+  const catalog = useProducts();
+  const product = useMemo(() => catalog.find((item) => item.id === id), [catalog, id]);
 
   const customizablePartsCount = product?.customizableParts || 1;
   const availableColors = useMemo(() => (
@@ -376,6 +378,7 @@ export default function ProductPage() {
           </button>
         </div>
       </div>
+      <ProductRecommendations product={product} catalog={catalog} />
     </PageShell>
   );
 }
